@@ -85,8 +85,8 @@ const (
 	retryRejectedHold
 )
 
-// nodeLostCause reports whether the pod was disrupted because its node went away.
-// An eviction for node pressure is not a lost node.
+// nodeLostCause reports whether the pod was disrupted because its node went away, or the scheduler
+// preempted it for a higher priority pod. An eviction for node pressure is not a lost node.
 func nodeLostCause(pod *corev1.Pod) (cause string, lost bool) {
 	if pod == nil {
 		return "", false
@@ -104,6 +104,8 @@ func nodeLostCause(pod *corev1.Pod) (cause string, lost bool) {
 			return fmt.Sprintf("pod evicted by taint manager on %s", pod.Spec.NodeName), true
 		case condition.Reason == podReasonDeletionByGCPControllerManager:
 			return fmt.Sprintf("pod deleted by GKE after node %s was removed", pod.Spec.NodeName), true
+		case condition.Reason == corev1.PodReasonPreemptionByScheduler:
+			return fmt.Sprintf("pod preempted by the scheduler on %s", pod.Spec.NodeName), true
 		}
 	}
 	return "", false
