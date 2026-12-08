@@ -77,8 +77,13 @@ func TestNodeLostCause(t *testing.T) {
 		name: "condition false",
 		pod:  podWithDisruption(corev1.ConditionFalse, corev1.PodReasonTerminationByKubelet, nodeShutdownMessage),
 	}, {
-		name: "unrelated disruption reason",
-		pod:  podWithDisruption(corev1.ConditionTrue, corev1.PodReasonPreemptionByScheduler, "preempted"),
+		name:      "scheduler preemption",
+		pod:       podWithDisruption(corev1.ConditionTrue, corev1.PodReasonPreemptionByScheduler, "default-scheduler: preempting to accommodate a higher priority pod"),
+		wantCause: "pod preempted by the scheduler on node-a",
+		wantLost:  true,
+	}, {
+		name: "drain is not a lost node",
+		pod:  podWithDisruption(corev1.ConditionTrue, "EvictionByEvictionAPI", "Eviction API: evicting"),
 	}, {
 		name: "no conditions",
 		pod:  &corev1.Pod{Spec: corev1.PodSpec{NodeName: "node-a"}},

@@ -169,5 +169,5 @@ data:
   # Set this flag to "true" to keep those descriptions during a migration window.
   keep-status-spec-descriptions: "false"
   # Setting this flag to "true" gives a TaskRun free retries when its pod lost its node
-  # (spot preemption or a node that went down) or the kubelet rejected it.
+  # (spot preemption or a node that went down), the scheduler preempted it, or the kubelet rejected it.
   enable-spot-retries: "false"
